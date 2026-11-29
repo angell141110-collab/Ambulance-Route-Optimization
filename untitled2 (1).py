@@ -145,7 +145,7 @@ display(HTML(open("index.html").read()))
 !pip install --upgrade gradio
 
 import gradio as gr
-
+import os
 demo = gr.Interface(
 fn=lambda start, destination: "Already at destination!" if start == destination else "No route available!" if shortest_path(roads, start, destination)[0] is None else "Fastest Route: " + " -> ".join(shortest_path(roads, start, destination)[0]) + "\nTotal Travel Time: " + str(shortest_path(roads, start, destination)[1]) + " minutes",
 inputs=[
@@ -661,16 +661,4 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
             outputs=[result2, graph_output2]
       )
 
-demo2.launch()
-
-print(update_dashboard("A", "E")[0])
-
-print(nx._version_)
-
-import networkx as nx
-print(nx.__version__)
-
-print(type(nx))
-print(nx.draw_networkx)
-
-print(hasattr(nx, "draw_networkx"))
+demo2.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT",10000)))
