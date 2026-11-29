@@ -139,9 +139,6 @@ print("Total Travel Time:", total_time, "minutes")
 # </html>
 
 
-display(HTML(open("index.html").read()))
-
-
 import gradio as gr
 import os
 demo = gr.Interface(
