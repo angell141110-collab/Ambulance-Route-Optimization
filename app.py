@@ -138,7 +138,6 @@ print("Total Travel Time:", total_time, "minutes")
 # </body>
 # </html>
 
-from IPython.display import HTML, display
 
 display(HTML(open("index.html").read()))
 
