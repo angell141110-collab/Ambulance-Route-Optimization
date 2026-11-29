@@ -153,7 +153,6 @@ title="Ambulance Route Optimization System",
 description="Find the fastest ambulance route using Dijkstra's Algorithm"
 )
 
-demo.launch(share=True)
 
 import networkx as nx
 import matplotlib.pyplot as plt
@@ -265,7 +264,6 @@ def calculate_route(start,destination,traffic):
 
     traffic_demo = gr.Interface(fn=calculate_route,inputs=[gr.Dropdown(["A","B","C","D","E"],value="A",label="Starting Junction"),gr.Dropdown(["A","B","C","D","E"],value="E",label="Hospital"),gr.Dropdown(["Low","Medium","High"],value="Low",label="Traffic Condition")],outputs=gr.Textbox(label="Optimized Route"),title="Ambulance Route Optimization with Traffic Simulation")
 
-    traffic_demo.launch(share=True)
 
 print("Hello! Traffic Simulation Test")
 print("NetworkX:", nx.__version__)
@@ -313,7 +311,6 @@ traffic_demo = gr.Interface(
        title="Ambulance Route Optimization"
 )
 
-traffic_demo.launch()
 
 road_traffic = {
       ('A', 'B'): 'Low',
@@ -334,13 +331,11 @@ traffic_demo = gr.Interface(fn=calculate_route, inputs=[gr.Dropdown(["A","B","C"
 
 print("Traffic interface created successfully!")
 
-traffic_demo.launch(share=True, debug=True)
 
 traffic_demo = gr.Interface(fn=calculate_route, inputs=[gr.Dropdown(["A","B","C","D","E"],value="A",label="Starting Junction"),gr.Dropdown(["A","B","C","D","E"],value="E",label="Hospital"),gr.Dropdown(["Low","Medium","High"],value="Low",label="Traffic Condition")], outputs=gr.Textbox(label="Optimized Route"), title="Ambulance Route Optimization with Traffic Simulation", flagging_mode="never")
 
 print(traffic_demo)
 
-traffic_demo.launch(share=True)
 
 traffic_multiplier = {
       'Low': 1.0,
@@ -525,7 +520,6 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo:
            outputs=graph_output
       )
 
-demo.launch()
 
 from matplotlib.lines import Line2D
 
