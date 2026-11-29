@@ -142,7 +142,6 @@ from IPython.display import HTML, display
 
 display(HTML(open("index.html").read()))
 
-!pip install --upgrade gradio
 
 import gradio as gr
 import os
