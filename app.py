@@ -652,6 +652,35 @@ def emergency_signal_simulation(step):
     ]
 
     return stages[int(step)]
+def ambulance_visualization(step):
+    step = int(step)
+
+    positions = [5, 35, 55, 85]
+    labels = [
+        "Normal Traffic",
+        "Approaching Junction",
+        "Ambulance Priority",
+        "Junction Crossed"
+    ]
+
+    position = positions[step]
+    label = labels[step]
+
+    return (
+        '<div style="background:#263238;padding:20px;'
+        'border-radius:12px;color:white;">'
+        '<h3>Ambulance Road Simulation</h3>'
+        '<div style="position:relative;height:110px;'
+        'background:#555;margin-top:20px;border-radius:8px;">'
+        '<div style="position:absolute;top:52px;left:0;'
+        'width:100%;border-top:3px dashed white;"></div>'
+        '<div style="position:absolute;left:62%;top:0;'
+        'height:110px;border-left:5px solid yellow;"></div>'
+        '<div style="position:absolute;left:'
+        + str(position) +
+        '%;top:25px;font-size:35px;">🚑</div>'
+        '</div><h3>' + label + '</h3></div>'
+    )
 
 def update_dashboard(start, destination):
 
@@ -765,7 +794,10 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
       label="Traffic Signal Status",
       lines=12
       )
-
+      ambulance_visual = gr.HTML(
+              value=ambulance_visualization(0),
+              label="Ambulance Movement Simulation"
+      )
       gps_button = gr.Button("Get Ambulance Live Location")
       gps_output = gr.Textbox(label="Current GPS Coordinates")
       hospital_input = gr.Textbox(
@@ -804,7 +836,11 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
              inputs=[signal_step],
              outputs=[signal_output]
       )
-
+      signal_step.change(
+             fn=ambulance_visualization,
+             inputs=[signal_step],
+             outputs=[ambulance_visual]
+      )
     
       gps_button.click(
            fn=None,
