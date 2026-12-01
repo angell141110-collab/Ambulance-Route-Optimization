@@ -526,7 +526,7 @@ def get_live_traffic(lat, lon):
         )
 
     except Exception as e:
-        return "Live Traffic unavailable: " + str(e)
+        return "Live Traffic unavailable. Please check API key settings."
 
 def real_road_route(gps_coordinates, hospital_address, traffic_condition):
     try:
