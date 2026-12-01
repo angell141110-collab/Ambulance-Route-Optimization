@@ -644,18 +644,22 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo:
 from matplotlib.lines import Line2D
 
 def emergency_signal_simulation(step):
+    step = int(step)
+
     stages = [
-        "NORMAL TRAFFIC\nNorth-South: GREEN\nEast-West: RED",
-        "CLEARANCE PHASE\nAll directions: RED\nConflicting traffic held in simulation.",
-        "AMBULANCE PRIORITY\nAmbulance direction: GREEN\nOther directions: RED",
-        "NORMAL MODE RESTORED\nNormal traffic cycle resumes."
+        "STAGE 0: NORMAL TRAFFIC\nNorth-South: GREEN\nEast-West: RED",
+        "STAGE 1: CLEARANCE PHASE\nAll four directions: RED",
+        "STAGE 2: AMBULANCE PRIORITY\nAmbulance approach (West): GREEN\nNorth, East, South: RED",
+        "STAGE 3: NORMAL MODE RESTORED\nNormal traffic cycle resumes."
     ]
 
-    return stages[int(step)]
+    return stages[step]
+
 def ambulance_visualization(step):
     step = int(step)
 
     positions = [5, 35, 55, 85]
+
     labels = [
         "Normal Traffic",
         "Approaching Junction",
@@ -664,22 +668,60 @@ def ambulance_visualization(step):
     ]
 
     position = positions[step]
-    label = labels[step]
+
+    if step == 1:
+        north = east = south = west = "#ef4444"
+    elif step == 2:
+        north = east = south = "#ef4444"
+        west = "#22c55e"
+    else:
+        north = south = "#22c55e"
+        east = west = "#ef4444"
+
+    def light(name, color, location):
+        return (
+            '<div style="position:absolute;' + location +
+            'background:white;padding:7px;border-radius:8px;'
+            'color:black;text-align:center;font-size:12px;">'
+            '<b>' + name + '</b>'
+            '<div style="width:20px;height:20px;'
+            'border-radius:50%;background:' + color +
+            ';margin:5px auto;border:2px solid black;"></div>'
+            '</div>'
+        )
 
     return (
-        '<div style="background:#263238;padding:20px;'
+        '<div style="background:#263238;padding:15px;'
         'border-radius:12px;color:white;">'
-        '<h3>Ambulance Road Simulation</h3>'
-        '<div style="position:relative;height:110px;'
-        'background:#555;margin-top:20px;border-radius:8px;">'
-        '<div style="position:absolute;top:52px;left:0;'
+        '<h3>Four-Way Emergency Intersection</h3>'
+
+        '<div style="position:relative;width:100%;height:320px;'
+        'background:#555;border-radius:10px;overflow:hidden;">'
+
+        '<div style="position:absolute;top:40%;left:0;'
+        'width:100%;height:20%;background:#303030;"></div>'
+
+        '<div style="position:absolute;left:40%;top:0;'
+        'width:20%;height:100%;background:#303030;"></div>'
+
+        '<div style="position:absolute;top:50%;left:0;'
         'width:100%;border-top:3px dashed white;"></div>'
-        '<div style="position:absolute;left:62%;top:0;'
-        'height:110px;border-left:5px solid yellow;"></div>'
-        '<div style="position:absolute;left:'
-        + str(position) +
-       '%;top:25px;font-size:35px;transform:scaleX(-1);">🚑</div>'
-        '</div><h3>' + label + '</h3></div>'
+
+        '<div style="position:absolute;left:50%;top:0;'
+        'height:100%;border-left:3px dashed white;"></div>'
+
+        + light("NORTH", north, "left:45%;top:3%;")
+        + light("SOUTH", south, "left:45%;bottom:3%;")
+        + light("WEST", west, "left:2%;top:44%;")
+        + light("EAST", east, "right:2%;top:44%;")
+
+        + '<div style="position:absolute;left:'
+        + str(position)
+        + '%;top:43%;font-size:35px;'
+        'transform:scaleX(-1);">🚑</div>'
+
+        + '</div><h3>' + labels[step] + '</h3>'
+        '</div>'
     )
 
 def update_dashboard(start, destination):
