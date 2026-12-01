@@ -487,6 +487,81 @@ edge_labels=nx.get_edge_attributes(G_visual, "weight"),
 
     ax.set_title("Ambulance Road Network with Traffic")
     return fig
+    
+def real_road_route(gps_coordinates, hospital_address):
+    try:
+        lat, lon = map(float, gps_coordinates.split(","))
+
+        geolocator = Nominatim(
+            user_agent="ambulance_route_project"
+        )
+
+        hospital = geolocator.geocode(hospital_address)
+
+        if hospital is None:
+            return "Hospital location not found", ""
+
+        start = f"{lon},{lat}"
+        end = f"{hospital.longitude},{hospital.latitude}"
+
+        url = (
+            "https://router.project-osrm.org/route/v1/driving/"
+            + start + ";" + end
+        )
+
+        response = requests.get(
+            url,
+            params={"overview": "full", "geometries": "geojson"},
+            timeout=30
+        )
+
+        data = response.json()
+
+        if data["code"] != "Ok":
+            return "Route could not be found", ""
+
+        route = data["routes"][0]
+
+        distance = route["distance"] / 1000
+        duration = route["duration"] / 60
+
+        route_text = (
+            "Real Road Route Found"
+            + "\nDistance: " + str(round(distance, 2)) + " km"
+            + "\nEstimated Time: " + str(round(duration)) + " minutes"
+        )
+
+        route_map = folium.Map(
+            location=[lat, lon],
+            zoom_start=13
+        )
+
+        coordinates = [
+            [point[1], point[0]]
+            for point in route["geometry"]["coordinates"]
+        ]
+
+        folium.PolyLine(
+            coordinates,
+            color="blue",
+            weight=6
+        ).add_to(route_map)
+
+        folium.Marker(
+            [lat, lon],
+            tooltip="Ambulance Location"
+        ).add_to(route_map)
+
+        folium.Marker(
+            [hospital.latitude, hospital.longitude],
+            tooltip="Hospital"
+        ).add_to(route_map)
+
+        return route_text, route_map._repr_html_()
+
+    except Exception as e:
+        return "Error: " + str(e), ""    
+
 
 with gr.Blocks(title="Ambulance Route Optimization") as demo:
 
@@ -625,12 +700,28 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
 
       gps_button = gr.Button("Get Ambulance Live Location")
       gps_output = gr.Textbox(label="Current GPS Coordinates")
+      hospital_input = gr.Textbox(
+             label="Hospital Name or Address",
+             placeholder="Enter hospital name or address"
+      )
+
+      real_route_button = gr.Button("Find Real Road Route")
+
+      real_result = gr.Textbox(label="Real Road Route Details")
+
+      real_map = gr.HTML(label="Real Road Map")
+      real_route_button.click(
+              fn=real_road_route,
+              inputs=[gps_output, hospital_input],
+              outputs=[real_result, real_map]
+      )
+    
       gps_button.click(
            fn=None,
            inputs=None,
            outputs=gps_output,
            js="() => new Promise((resolve) => navigator.geolocation.getCurrentPosition(p => resolve([p.coords.latitude + ', ' + p.coords.longitude]), e => resolve(['Location error: ' + e.message]), {enableHighAccuracy: true, timeout: 60000}))"
-      )
+      ) 
       
 
       with gr.Row():
