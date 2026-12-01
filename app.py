@@ -643,6 +643,21 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo:
 
 from matplotlib.lines import Line2D
 
+def emergency_signal_simulation():
+    return (
+        "STEP 1: NORMAL TRAFFIC\n"
+        "North-South: GREEN\n"
+        "East-West: RED\n\n"
+        "STEP 2: CLEARANCE PHASE\n"
+        "All directions: RED\n"
+        "Conflicting traffic is held temporarily.\n\n"
+        "STEP 3: AMBULANCE PRIORITY\n"
+        "Ambulance Direction: GREEN\n"
+        "Other Directions: RED\n\n"
+        "STEP 4: NORMAL MODE RESTORED\n"
+        "Normal traffic signal cycle resumes."
+    )
+
 def update_dashboard(start, destination):
 
     penalty = {"Low": 0, "Medium": 3, "High": 5}
@@ -739,6 +754,14 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
       gr.Markdown("# Ambulance Route Optimization System")
       gr.Markdown("Graph-Based Route Planning with Traffic Simulation")
       gr.Markdown("## Live GPS Location")
+      gr.Markdown("## 🚦 Emergency Signal Priority Simulation")
+
+      signal_button = gr.Button("Simulate Emergency Signal Priority")
+
+      signal_output = gr.Textbox(
+      label="Traffic Signal Status",
+      lines=12
+      )
 
       gps_button = gr.Button("Get Ambulance Live Location")
       gps_output = gr.Textbox(label="Current GPS Coordinates")
@@ -762,6 +785,11 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
               fn=real_road_route,
               inputs=[gps_output, hospital_input, traffic_condition],
               outputs=[real_result, real_map]
+      )
+      signal_button.click(
+              fn=emergency_signal_simulation,
+              inputs=[],
+              outputs=signal_output
       )
     
       gps_button.click(
