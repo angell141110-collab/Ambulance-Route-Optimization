@@ -662,13 +662,76 @@ def real_road_route(gps_coordinates, hospital_address, traffic_condition):
 
         folium.PolyLine(
             route_points,
-            color="blue",
-            weight=6
+def real_road_route(gps_coordinates, hospital_address, traffic_condition):
+    try:
+        lat, lon = map(float, gps_coordinates.split(","))
+
+        live_traffic_info = get_live_traffic(lat, lon)
+
+        geolocator = Nominatim(
+            user_agent="ambulance_route_project"
+        )
+
+        hospital = geolocator.geocode(hospital_address)
+
+        if hospital is None:
+            return "Hospital location not found", ""
+
+        start = f"{lon},{lat}"
+        end = f"{hospital.longitude},{hospital.latitude}"
+
+        url = (
+            "https://router.project-osrm.org/route/v1/driving/"
+            + start + ";" + end
+        )
+
+        response = requests.get(
+            url,
+            params={"overview": "full", "geometries": "geojson"},
+            timeout=30
+        )
+
+        data = response.json()
+
+        if data["code"] != "Ok":
+            return "Route could not be found", ""
+
+        route = data["routes"][0]
+
+        distance = route["distance"] / 1000
+        duration = route["duration"] / 60
+
+        adjusted_duration = calculate_traffic_time(
+            duration, traffic_condition
+        )
+
+        route_text = (
+            "Real Road Route Found"
+            + "\nDistance: " + str(round(distance, 2)) + " km"
+            + "\nEstimated Time (Without Traffic): "
+            + str(round(duration)) + " minutes"
+            + "\nEstimated Time (With Simulated Traffic): "
+            + str(round(adjusted_duration)) + " minutes"
+            + "\n\n" + live_traffic_info
+            + "\n\nTraffic signal detection is temporarily disabled."
+        )
+
+        route_map = folium.Map(
+            location=[lat, lon],
+            zoom_start=13
+        )
+
+        coordinates = [
+            [point[1], point[0]]
+            for point in route["geometry"]["coordinates"]
+        ]
+
+        folium.PolyLine(
+            coordinates, color="blue", weight=6
         ).add_to(route_map)
 
         folium.Marker(
-            [lat, lon],
-            tooltip="Ambulance Location"
+            [lat, lon], tooltip="Ambulance Location"
         ).add_to(route_map)
 
         folium.Marker(
@@ -676,19 +739,10 @@ def real_road_route(gps_coordinates, hospital_address, traffic_condition):
             tooltip="Hospital"
         ).add_to(route_map)
 
-        for signal in intersections:
-            folium.CircleMarker(
-                [signal[0], signal[1]],
-                radius=6,
-                color="red",
-                fill=True,
-                popup="Mapped Traffic Signal - Priority Simulation Point"
-            ).add_to(route_map)
-
         return route_text, route_map._repr_html_()
 
     except Exception:
-        return "Route or traffic signal detection failed. Please try again.", ""
+        return "Route calculation failed. Please check GPS and hospital address.", ""
 
 
 with gr.Blocks(title="Ambulance Route Optimization") as demo:
