@@ -460,6 +460,7 @@ import matplotlib.pyplot as plt
 import networkx as nx
 from geopy.geocoders import Nominatim
 from geopy.distance import geodesic
+import requests
 def show_road_graph():
     fig, ax = plt.subplots(figsize=(8, 5))
 
