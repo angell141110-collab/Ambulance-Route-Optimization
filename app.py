@@ -497,7 +497,7 @@ def calculate_traffic_time(base_time, traffic):
 
     return round(base_time * multiplier, 2)
 
-def real_road_route(gps_coordinates, hospital_address):
+def real_road_route(gps_coordinates, hospital_address, traffic_condition):
     try:
         lat, lon = map(float, gps_coordinates.split(","))
 
@@ -533,11 +533,13 @@ def real_road_route(gps_coordinates, hospital_address):
 
         distance = route["distance"] / 1000
         duration = route["duration"] / 60
+        adjusted_duration = calculate_traffic_time(duration, traffic_condition)
 
         route_text = (
             "Real Road Route Found"
-            + "\nDistance: " + str(round(distance, 2)) + " km"
-            + "\nEstimated Time: " + str(round(duration)) + " minutes"
+            + "\nEstimated Time (Without Traffic): " + str(round(duration)) + " minutes"
+            + "\nEstimated Time (With Traffic): " + str(round(adjusted_duration)) + " minutes"
+            
         )
 
         route_map = folium.Map(
@@ -721,9 +723,16 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
       real_map = gr.HTML(label="Real Road Map")
       real_route_button.click(
               fn=real_road_route,
-              inputs=[gps_output, hospital_input],
+              inputs=[gps_output, hospital_input, traffic_condition],
               outputs=[real_result, real_map]
       )
+
+      traffic_condition = gr.Dropdown(
+              choices=["Low", "Medium", "High"],
+              label="Traffic Condition",
+              value="Medium"
+      )
+
     
       gps_button.click(
            fn=None,
