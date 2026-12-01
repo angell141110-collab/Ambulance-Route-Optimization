@@ -658,7 +658,7 @@ def emergency_signal_simulation(step):
 def ambulance_visualization(step):
     step = int(step)
 
-    positions = [5, 40, 55, 85]
+    positions = [5, 30, 55, 85]
 
     labels = [
         "Normal Traffic",
