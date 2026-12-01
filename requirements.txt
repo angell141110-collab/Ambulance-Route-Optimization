@@ -2,3 +2,4 @@ gradio
 networkx
 matplotlib
 geopy
+requests
