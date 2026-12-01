@@ -643,20 +643,15 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo:
 
 from matplotlib.lines import Line2D
 
-def emergency_signal_simulation():
-    return (
-        "STEP 1: NORMAL TRAFFIC\n"
-        "North-South: GREEN\n"
-        "East-West: RED\n\n"
-        "STEP 2: CLEARANCE PHASE\n"
-        "All directions: RED\n"
-        "Conflicting traffic is held temporarily.\n\n"
-        "STEP 3: AMBULANCE PRIORITY\n"
-        "Ambulance Direction: GREEN\n"
-        "Other Directions: RED\n\n"
-        "STEP 4: NORMAL MODE RESTORED\n"
-        "Normal traffic signal cycle resumes."
-    )
+def emergency_signal_simulation(step):
+    stages = [
+        "NORMAL TRAFFIC\nNorth-South: GREEN\nEast-West: RED",
+        "CLEARANCE PHASE\nAll directions: RED\nConflicting traffic held in simulation.",
+        "AMBULANCE PRIORITY\nAmbulance direction: GREEN\nOther directions: RED",
+        "NORMAL MODE RESTORED\nNormal traffic cycle resumes."
+    ]
+
+    return stages[int(step)]
 
 def update_dashboard(start, destination):
 
@@ -757,6 +752,14 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
       gr.Markdown("## 🚦 Emergency Signal Priority Simulation")
 
       signal_button = gr.Button("Simulate Emergency Signal Priority")
+      signal_step = gr.Slider(
+              minimum=0,
+              maximum=3,
+              step=1,
+              value=0,
+              label="Ambulance Simulation Stage"
+      )
+      move_button = gr.Button("Move Ambulance")
 
       signal_output = gr.Textbox(
       label="Traffic Signal Status",
@@ -788,9 +791,20 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
       )
       signal_button.click(
               fn=emergency_signal_simulation,
-              inputs=[],
+              inputs=[signal_step],
               outputs=signal_output
       )
+      move_button.click(
+              fn=lambda step: min(int(step) + 1, 3),
+              inputs=[signal_step],
+              outputs=[signal_step]
+      )
+      signal_step.change(
+             fn=emergency_signal_simulation,
+             inputs=[signal_step],
+             outputs=[signal_output]
+      )
+
     
       gps_button.click(
            fn=None,
