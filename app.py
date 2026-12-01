@@ -487,7 +487,16 @@ edge_labels=nx.get_edge_attributes(G_visual, "weight"),
 
     ax.set_title("Ambulance Road Network with Traffic")
     return fig
-    
+def calculate_traffic_time(base_time, traffic):
+    if traffic == "Low":
+        multiplier = 1.0
+    elif traffic == "Medium":
+        multiplier = 1.5
+    else:
+        multiplier = 2.0
+
+    return round(base_time * multiplier, 2)
+
 def real_road_route(gps_coordinates, hospital_address):
     try:
         lat, lon = map(float, gps_coordinates.split(","))
