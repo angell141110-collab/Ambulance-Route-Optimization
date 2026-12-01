@@ -663,6 +663,8 @@ def real_road_route(gps_coordinates, hospital_address, traffic_condition):
         folium.PolyLine(
             route_points,
 def real_road_route(gps_coordinates, hospital_address, traffic_condition):
+
+def real_road_route(gps_coordinates, hospital_address, traffic_condition):
     try:
         lat, lon = map(float, gps_coordinates.split(","))
 
@@ -707,13 +709,11 @@ def real_road_route(gps_coordinates, hospital_address, traffic_condition):
 
         route_text = (
             "Real Road Route Found"
-            + "\nDistance: " + str(round(distance, 2)) + " km"
             + "\nEstimated Time (Without Traffic): "
             + str(round(duration)) + " minutes"
-            + "\nEstimated Time (With Simulated Traffic): "
+            + "\nEstimated Time (With Traffic): "
             + str(round(adjusted_duration)) + " minutes"
             + "\n\n" + live_traffic_info
-            + "\n\nTraffic signal detection is temporarily disabled."
         )
 
         route_map = folium.Map(
@@ -727,11 +727,14 @@ def real_road_route(gps_coordinates, hospital_address, traffic_condition):
         ]
 
         folium.PolyLine(
-            coordinates, color="blue", weight=6
+            coordinates,
+            color="blue",
+            weight=6
         ).add_to(route_map)
 
         folium.Marker(
-            [lat, lon], tooltip="Ambulance Location"
+            [lat, lon],
+            tooltip="Ambulance Location"
         ).add_to(route_map)
 
         folium.Marker(
@@ -741,9 +744,8 @@ def real_road_route(gps_coordinates, hospital_address, traffic_condition):
 
         return route_text, route_map._repr_html_()
 
-    except Exception:
-        return "Route calculation failed. Please check GPS and hospital address.", ""
-
+    except Exception as e:
+        return "Error: " + str(e), ""
 
 with gr.Blocks(title="Ambulance Route Optimization") as demo:
 
