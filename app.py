@@ -590,78 +590,7 @@ def detect_route_intersections(route_coordinates):
     except Exception:
         return []
 
-def real_road_route(gps_coordinates, hospital_address, traffic_condition):
-    try:
-        lat, lon = map(float, gps_coordinates.split(","))
 
-        live_traffic_info = get_live_traffic(lat, lon)
-
-        geolocator = Nominatim(
-            user_agent="ambulance_route_project"
-        )
-
-        hospital = geolocator.geocode(hospital_address)
-
-        if hospital is None:
-            return "Hospital location not found", ""
-
-        start = f"{lon},{lat}"
-        end = f"{hospital.longitude},{hospital.latitude}"
-
-        url = (
-            "https://router.project-osrm.org/route/v1/driving/"
-            + start + ";" + end
-        )
-
-        response = requests.get(
-            url,
-            params={"overview": "full", "geometries": "geojson"},
-            timeout=30
-        )
-
-        data = response.json()
-
-        if data["code"] != "Ok":
-            return "Route could not be found", ""
-
-        route = data["routes"][0]
-
-        distance = route["distance"] / 1000
-        duration = route["duration"] / 60
-
-        adjusted_duration = calculate_traffic_time(
-            duration, traffic_condition
-        )
-
-        coordinates = route["geometry"]["coordinates"]
-
-        intersections = detect_route_intersections(coordinates)
-
-        route_text = (
-            "REAL ROAD ROUTE FOUND"
-            + "\nDistance: " + str(round(distance, 2)) + " km"
-            + "\nEstimated Time Without Traffic: "
-            + str(round(duration)) + " minutes"
-            + "\nEstimated Time With Simulated Traffic: "
-            + str(round(adjusted_duration)) + " minutes"
-            + "\n\n" + live_traffic_info
-            + "\n\nOpenStreetMap Traffic Signals Detected: "
-            + str(len(intersections))
-            + "\nSignal priority is simulated, not physically controlled."
-        )
-
-        route_map = folium.Map(
-            location=[lat, lon],
-            zoom_start=13
-        )
-
-        route_points = [
-            [point[1], point[0]]
-            for point in coordinates
-        ]
-
-        folium.PolyLine(
-            route_points,
 
 def real_road_route(gps_coordinates, hospital_address, traffic_condition):
     try:
