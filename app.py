@@ -658,7 +658,7 @@ def emergency_signal_simulation(step):
 def ambulance_visualization(step):
     step = int(step)
 
-    positions = [5, 35, 55, 85]
+    positions = [5, 40, 55, 85]
 
     labels = [
         "Normal Traffic",
@@ -669,14 +669,17 @@ def ambulance_visualization(step):
 
     position = positions[step]
 
-    if step == 1:
-        north = east = south = west = "#ef4444"
+    if step == 0:
+         north = south = "#22c55e"
+         east = west = "#ef4444"
+    elif step == 1:
+         north = east = south = west = "#ef4444"
     elif step == 2:
-        north = east = south = "#ef4444"
-        west = "#22c55e"
+         north = east = south = "#ef4444"
+         west = "#22c55e"
     else:
-        north = south = "#22c55e"
-        east = west = "#ef4444"
+         north = south = "#22c55e"
+         east = west = "#ef4444"
 
     def light(name, color, location):
         return (
