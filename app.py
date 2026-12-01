@@ -721,18 +721,17 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
       real_result = gr.Textbox(label="Real Road Route Details")
 
       real_map = gr.HTML(label="Real Road Map")
-      real_route_button.click(
-              fn=real_road_route,
-              inputs=[gps_output, hospital_input, traffic_condition],
-              outputs=[real_result, real_map]
-      )
-
       traffic_condition = gr.Dropdown(
               choices=["Low", "Medium", "High"],
               label="Traffic Condition",
               value="Medium"
       )
-
+    
+      real_route_button.click(
+              fn=real_road_route,
+              inputs=[gps_output, hospital_input, traffic_condition],
+              outputs=[real_result, real_map]
+      )
     
       gps_button.click(
            fn=None,
