@@ -619,6 +619,17 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
 
       gr.Markdown("# Ambulance Route Optimization System")
       gr.Markdown("Graph-Based Route Planning with Traffic Simulation")
+      gr.Markdown("## Live GPS Location")
+
+      gps_button = gr.Button("Get Ambulance Live Location")
+      gps_output = gr.Textbox(label="Current GPS Coordinates")
+      gps_button.click(
+           fn=None,
+           inputs=None,
+           outputs=gps_output,
+           js="() => new Promise((resolve) => navigator.geolocation.getCurrentPosition(p => resolve(p.coords.latitude + ', ' + p.coords.longitude), e => resolve('Location error: ' + e.message)))"
+      )
+      
 
       with gr.Row():
            start2 = gr.Dropdown(
