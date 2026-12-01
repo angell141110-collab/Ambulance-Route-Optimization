@@ -496,11 +496,42 @@ def calculate_traffic_time(base_time, traffic):
         multiplier = 2.0
 
     return round(base_time * multiplier, 2)
+def get_live_traffic(lat, lon):
+    api_key = os.environ.get("TOMTOM_API_KEY")
+
+    if not api_key:
+        return "Live Traffic API key not found"
+
+    url = "https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json"
+
+    try:
+        response = requests.get(
+            url,
+            params={
+                "key": api_key,
+                "point": str(lat) + "," + str(lon),
+                "unit": "kmph"
+            },
+            timeout=15
+        )
+
+        response.raise_for_status()
+        data = response.json()["flowSegmentData"]
+
+        return (
+            "LIVE TRAFFIC DATA"
+            + "\nCurrent Speed: " + str(data["currentSpeed"]) + " km/h"
+            + "\nNormal Speed: " + str(data["freeFlowSpeed"]) + " km/h"
+            + "\nData Confidence: " + str(data["confidence"])
+        )
+
+    except Exception as e:
+        return "Live Traffic unavailable: " + str(e)
 
 def real_road_route(gps_coordinates, hospital_address, traffic_condition):
     try:
         lat, lon = map(float, gps_coordinates.split(","))
-
+        live_traffic_info = get_live_traffic(lat, lon)
         geolocator = Nominatim(
             user_agent="ambulance_route_project"
         )
@@ -539,7 +570,7 @@ def real_road_route(gps_coordinates, hospital_address, traffic_condition):
             "Real Road Route Found"
             + "\nEstimated Time (Without Traffic): " + str(round(duration)) + " minutes"
             + "\nEstimated Time (With Traffic): " + str(round(adjusted_duration)) + " minutes"
-            
+            + "\n\n" + live_traffic_info
         )
 
         route_map = folium.Map(
