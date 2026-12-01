@@ -627,7 +627,7 @@ with gr.Blocks(title="Ambulance Route Optimization") as demo2:
            fn=None,
            inputs=None,
            outputs=gps_output,
-           js="() => ['GPS button clicked successfully']"
+           js="() => new Promise((resolve) => navigator.geolocation.getCurrentPosition(p => resolve([p.coords.latitude + ', ' + p.coords.longitude]), e => resolve(['Location error: ' + e.message]), {enableHighAccuracy: true, timeout: 15000}))"
       )
       
 
