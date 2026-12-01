@@ -531,55 +531,61 @@ def get_live_traffic(lat, lon):
 def detect_route_intersections(route_coordinates):
     try:
         import requests
+        import math
 
-        points = []
+        if not route_coordinates:
+            return []
 
-        for lon, lat in route_coordinates[::20]:
-            points.append(
-                str(lat) + "," + str(lon)
+        sampled_points = route_coordinates[::5]
+
+        if route_coordinates[-1] not in sampled_points:
+            sampled_points.append(route_coordinates[-1])
+
+        south = min(point[1] for point in sampled_points) - 0.002
+        north = max(point[1] for point in sampled_points) + 0.002
+        west = min(point[0] for point in sampled_points) - 0.002
+        east = max(point[0] for point in sampled_points) + 0.002
+
+        query = (
+            '[out:json][timeout:40];'
+            '('
+            'node["highway"="traffic_signals"]'
+            '(' + str(south) + ',' + str(west) + ','
+            + str(north) + ',' + str(east) + ');'
+            ');'
+            'out body;'
+        )
+
+        response = requests.get(
+            "https://overpass-api.de/api/interpreter",
+            params={"data": query},
+            timeout=45
+        )
+
+        response.raise_for_status()
+        data = response.json()
+
+        signals = []
+
+        for item in data.get("elements", []):
+            signal_lat = item["lat"]
+            signal_lon = item["lon"]
+
+            nearest_distance = min(
+                math.sqrt(
+                    (signal_lat - point[1]) ** 2
+                    + (signal_lon - point[0]) ** 2
+                )
+                for point in sampled_points
             )
 
-        query = """
-        [out:json][timeout:25];
-        (
-          node(around:30,{{coords}});
-        );
-        out body;
-        """
+            if nearest_distance <= 0.001:
+                signals.append({
+                    "lat": signal_lat,
+                    "lon": signal_lon
+                })
 
-        results = []
-
-        for point in points:
-            lat, lon = point.split(",")
-
-            overpass_query = (
-                '[out:json][timeout:25];'
-                'node(around:30,' + lat + ',' + lon + ')'
-                '["highway"="traffic_signals"];'
-                'out body;'
-            )
-
-            response = requests.get(
-                "https://overpass-api.de/api/interpreter",
-                params={"data": overpass_query},
-                timeout=30
-            )
-
-            if response.status_code == 200:
-                data = response.json()
-
-                for item in data.get("elements", []):
-                    results.append({
-                        "lat": item["lat"],
-                        "lon": item["lon"]
-                    })
-
-        unique_results = {
-            (item["lat"], item["lon"])
-            for item in results
-        }
-
-        return list(unique_results)
+        return signals
 
     except Exception:
         return []
