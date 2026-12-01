@@ -662,7 +662,6 @@ def real_road_route(gps_coordinates, hospital_address, traffic_condition):
 
         folium.PolyLine(
             route_points,
-def real_road_route(gps_coordinates, hospital_address, traffic_condition):
 
 def real_road_route(gps_coordinates, hospital_address, traffic_condition):
     try:
