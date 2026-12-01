@@ -678,7 +678,7 @@ def ambulance_visualization(step):
         'height:110px;border-left:5px solid yellow;"></div>'
         '<div style="position:absolute;left:'
         + str(position) +
-        '%;top:25px;font-size:35px;">🚑</div>'
+       '%;top:25px;font-size:35px;transform:scaleX(-1);">🚑</div>'
         '</div><h3>' + label + '</h3></div>'
     )
 
